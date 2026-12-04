@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "satsuma"
+dynamic = ["version"]
+description = "Store, find and merge experiment runs as JSON plus .npy files."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.20.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=7.0.0",
+]
+
+[tool.setuptools.dynamic]
+version = { attr = "satsuma.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+satsuma = ["FORMAT.md"]
