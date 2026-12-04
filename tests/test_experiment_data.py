@@ -113,6 +113,35 @@ def test_attribute_access_and_item_assignment_are_refused():
         e["final_mse"] = 1
 
 
+def run_with_nan(part: str) -> ExperimentData:
+    e = ExperimentData(PARAMS)
+    e.iteration = np.arange(4)
+    getattr(e, part)["x"] = np.full(4, np.nan)
+    return e
+
+
+@pytest.mark.parametrize("part", ["series", "arrays"])
+def test_reading_an_array_returns_the_stored_array_and_it_is_writable(part):
+    e = run_with_nan(part)
+    stored = getattr(e, part)["x"]
+    assert e["x"] is stored
+    assert getattr(e, part)["x"] is stored
+    assert stored.flags.writeable
+
+
+@pytest.mark.parametrize("part", ["series", "arrays"])
+@pytest.mark.parametrize("through", ["run", "part"])
+def test_a_run_can_be_filled_in_place(part, through):
+    e = run_with_nan(part)
+    for i in range(4):
+        if through == "run":
+            e["x"][i] = i + 0.5
+        else:
+            getattr(e, part)["x"][i] = i + 0.5
+    assert np.array_equal(getattr(e, part)["x"], np.arange(4) + 0.5)
+    assert not np.isnan(e["x"]).any()
+
+
 REFUSED = {
     "parameter named like an array": (
         lambda e: e.params.__setitem__("final_mse", 1), "used by both params and arrays"),

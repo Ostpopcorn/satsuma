@@ -65,6 +65,26 @@ def test_a_run_read_back_can_be_put_again(db):
     assert np.array_equal(db.get(identifier)["acc"], np.arange(3.0) + 2)
 
 
+def test_writes_in_place_are_stored_by_every_put(db):
+    e = make_run()
+    e.series["acc"][0] = 10.0
+    identifier = db.put(e)
+    assert np.array_equal(db.get(identifier)["acc"], [10.0, 1.0, 2.0])
+    e["acc"][1] = 11.0
+    db.put(e)
+    assert np.array_equal(db.get(identifier)["acc"], [10.0, 11.0, 2.0])
+
+
+def test_a_run_read_back_can_be_changed_in_place_and_put_again(db):
+    identifier = db.put(make_run())
+    e = db.get(identifier)
+    assert e["acc"] is e["acc"]
+    assert e["acc"].flags.writeable
+    e["acc"][2] = 20.0
+    db.put(e)
+    assert np.array_equal(db.get(identifier)["acc"], [0.0, 1.0, 20.0])
+
+
 def test_get_exists_and_delete_by_id(db):
     identifier = db.put(make_run())
     assert db.get(identifier).compare_data(make_run())

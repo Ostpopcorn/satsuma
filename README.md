@@ -37,6 +37,24 @@ run.params, run.meta, run.props, run.series, run.arrays
 Every name in a run is unique across its parts, so `run["name"]` always means one
 value.
 
+`run["name"]`, `run.series["name"]` and `run.arrays["name"]` return the stored array
+itself, not a copy, and it is writable, also in a run read from disk. Writing into it
+changes the run, and `put()` or `dump()` stores whatever it holds at that moment, so
+a run can be filled while it is computed and stored after every round:
+
+```python
+T = 50
+run = ExperimentData({"lr": 0.01}, seed=7)
+run.iteration = np.arange(1, T + 1)
+run.series["mse"] = np.full(T, np.nan)
+for t in range(T):
+    run["mse"][t] = 1.0 / (t + 1)
+```
+
+A whole value is replaced through its part, `run.series["mse"] = ...`, and
+`run["mse"] = ...` is refused. The run may keep the very array you give it, so pass
+`array.copy()` if you go on changing that array yourself.
+
 ## A folder of runs
 
 ```python

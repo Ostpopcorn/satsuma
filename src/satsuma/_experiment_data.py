@@ -109,6 +109,8 @@ class _ArrayPart(MutableMapping):
 
     set() stores an array with its axes and attrs, part[name] = array without them.
     entry(name) tells shape, dtype, axes and attrs without loading the array.
+    part[name] returns the stored array itself, writable and not a copy, so writing
+    into it changes the run.
     """
 
     def __init__(self, run: dict, part: str) -> None:
@@ -370,6 +372,8 @@ class ExperimentData:
     set through its part, e.params["lr"] = 0.1 or e.series.set("mse", array, axes=...,
     attrs=...), and every change is checked as it is made. A run touches the disk only
     in dump() and load_from_file(), and arrays read from disk load on first use.
+    e["mse"] returns the stored array itself, writable and not a copy, so a run can be
+    filled in place, e["mse"][t] = value, and dump() stores what it holds then.
 
     e.properties, e.parameters and e.metadata are e.props, e.params and e.meta.
     """
